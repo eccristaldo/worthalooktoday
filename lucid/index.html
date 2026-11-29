@@ -56,9 +56,16 @@
     background:var(--ink);color:#fff;font:700 15px/30px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center}
   .disclaimer{max-width:680px;margin:0 auto;padding:22px;font-size:12.5px;line-height:1.55;color:var(--muted)}
   .sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
-    padding:10px 14px;display:none;z-index:10;text-align:center}
+    padding:10px 14px;z-index:10;text-align:center;box-shadow:0 -6px 20px rgba(0,0,0,.08);
+    transform:translateY(120%);transition:transform .45s ease;pointer-events:none}
+  .sticky.show{transform:translateY(0);pointer-events:auto}
   .sticky .btn{display:block;font-size:16px;padding:14px}
-  @media (max-width:720px){ .sticky{display:block} body{padding-bottom:76px} }
+  body{padding-bottom:80px}
+  @media (min-width:721px){
+    .sticky{left:50%;right:auto;width:680px;margin-left:-340px;border:1px solid var(--line);border-bottom:0;
+      border-radius:12px 12px 0 0;padding:12px 48px}
+    .sticky .btn{display:inline-block;padding:15px 36px;font-size:17px}
+  }
   @media (min-width:721px){ h1{font-size:38px} article{padding:40px 48px 70px;margin-top:20px;border-radius:6px}
     figure{margin:28px -48px} figcaption{padding:8px 48px 0} }
 </style>
@@ -214,6 +221,26 @@
 <div class="sticky sans">
   <a class="btn" href="https://go.digitalpresencenow.com/cf/click/4">See If You Qualify · 4 Minutes →</a>
 </div>
+
+<script>
+  /* Floating CTA: appears once the reader reaches the "signs" box, and stays visible after that.
+     To trigger it at another point in the article, change TRIGGER to another CSS selector,
+     e.g. '.cta-box' (first CTA) or 'h2:nth-of-type(4)'. */
+  (function(){
+    var TRIGGER = '.signs';
+    var bar = document.querySelector('.sticky');
+    var target = document.querySelector(TRIGGER);
+    function show(){ bar.classList.add('show'); }
+    if (!target || !('IntersectionObserver' in window)) { show(); return; }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        // show when the box is visible or the reader has already scrolled past it
+        if (e.isIntersecting || e.boundingClientRect.top < 0) { show(); io.disconnect(); }
+      });
+    }, { threshold: 0.3 });
+    io.observe(target);
+  })();
+</script>
 
 </body>
 </html>
